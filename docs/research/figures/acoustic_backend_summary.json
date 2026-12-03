@@ -1,0 +1,13 @@
+{
+  "n_recordings": 20,
+  "n_pitch_reliable_librosa": 17,
+  "n_unreliable_flagged_by_librosa": 3,
+  "egemaps_nonzero_f0_on_unreliable": 3,
+  "f0_pearson_r_on_reliable": 0.9104,
+  "f0_mae_hz_on_reliable": 8.4,
+  "f0_median_signed_diff_hz": 0.84,
+  "librosa_mean_ms_per_clip": 184.76,
+  "opensmile_mean_ms_per_clip": 84.44,
+  "librosa_feature_count": 80,
+  "egemaps_feature_count": 88
+}
