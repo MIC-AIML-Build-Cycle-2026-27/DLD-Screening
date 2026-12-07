@@ -183,7 +183,7 @@ def select(frame, per_group=3):
     selected, seen = [], set()
     for age in range(4, 9):
         group = candidates.loc[candidates.age_group.eq(str(age))].sort_values(
-            ['audio_verified', 'audio_available', 'recording_id'], ascending=[False, False, True])
+            ['audio_verified', 'recording_id'], ascending=[False, True])
         n = 0
         for index, row in group.iterrows():
             # Avoid known repeats and matching name hints, without asserting independence.
@@ -197,9 +197,10 @@ def select(frame, per_group=3):
             if n == per_group:
                 break
     result = frame.loc[selected].copy()
-    result['selection_reason'] = 'age coverage; prefer available audio; independence pending'
+    result['selection_reason'] = 'age coverage; prefer verified audio; independence pending'
     result['media_folder_url'] = MEDIA_FOLDER
-    result['download_status'] = np.where(result.audio_available, 'already_local', 'manual_download_pending')
+    result['download_status'] = np.where(
+        result.audio_verified, 'already_local', 'manual_download_pending')
     return result
 
 

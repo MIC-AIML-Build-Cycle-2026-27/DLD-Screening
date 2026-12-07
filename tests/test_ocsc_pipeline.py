@@ -67,6 +67,22 @@ def test_full_audio_match_and_corruption(tmp_path):
     path.write_bytes(b'broken wav')
     frame, _ = scan(tmp_path, b'fixture')
     assert frame.iloc[0].audio_available and not frame.iloc[0].pair_verified
+    selected = select(frame)
+    assert selected.iloc[0].download_status == 'manual_download_pending'
+
+
+def test_selection_prefers_verified_audio_over_corrupt(tmp_path):
+    fixture(tmp_path)
+    fixture(tmp_path, rid='4002')
+    audio(tmp_path)
+    audio(tmp_path, rid='4002')
+    (tmp_path / 'audio' / '4001.wav').write_bytes(b'broken wav')
+
+    frame, _ = scan(tmp_path, b'fixture')
+    selected = select(frame, per_group=1)
+
+    assert selected.iloc[0].recording_id == '4002'
+    assert selected.iloc[0].download_status == 'already_local'
 
 
 def test_duplicate_recordings_and_audio(tmp_path):
