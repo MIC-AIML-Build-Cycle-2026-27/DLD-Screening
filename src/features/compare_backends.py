@@ -14,6 +14,18 @@ import pandas as pd
 from src.features.acoustic import TARGET_SAMPLE_RATE, _load_and_condition, extract_acoustic_features
 
 
+def _resolve_audio_path(data_root: Path, audio_path: str) -> Path:
+    """Resolve a metadata path only when it stays within the configured data root."""
+    root = data_root.resolve()
+    relative_path = Path(audio_path)
+    if relative_path.is_absolute():
+        raise ValueError("audio_path entries must be relative to data_root")
+    resolved_path = (root / relative_path).resolve()
+    if not resolved_path.is_relative_to(root):
+        raise ValueError("audio_path escapes data_root")
+    return resolved_path
+
+
 def compare_backends(
     metadata_csv: Path,
     data_root: Path,
@@ -38,7 +50,7 @@ def compare_backends(
     rows: list[dict[str, Any]] = []
 
     for _, item in meta.iterrows():
-        audio_path = (data_root / str(item["audio_path"])).resolve()
+        audio_path = _resolve_audio_path(data_root, str(item["audio_path"]))
         rid = str(item["recording_id"])
 
         t0 = time.perf_counter()
@@ -101,7 +113,7 @@ def compare_backends(
         "librosa_mean_ms_per_clip": round(float(out_df["librosa_runtime_ms"].mean()), 2),
         "opensmile_mean_ms_per_clip": round(float(out_df["opensmile_runtime_ms"].mean()), 2),
         "librosa_feature_count": len(extract_acoustic_features(
-            (data_root / str(meta.iloc[0]["audio_path"])).resolve(),
+            _resolve_audio_path(data_root, str(meta.iloc[0]["audio_path"])),
             recording_id=str(meta.iloc[0]["recording_id"]),
         )),
         "egemaps_feature_count": int(eg.shape[1]),

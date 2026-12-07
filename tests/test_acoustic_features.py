@@ -8,6 +8,7 @@ import pytest
 import soundfile as sf
 
 from src.features.acoustic import extract_acoustic_features, extract_batch
+from src.features.compare_backends import _resolve_audio_path
 from src.features.visualize import generate_plots
 
 
@@ -131,6 +132,16 @@ def test_extract_batch_and_path_containment(tmp_path):
     )
     with pytest.raises(ValueError, match="escapes"):
         extract_batch(bad_csv, tmp_path, out_csv)
+
+
+def test_compare_backend_path_containment(tmp_path):
+    root = tmp_path / "data"
+    root.mkdir()
+
+    with pytest.raises(ValueError, match="escapes data_root"):
+        _resolve_audio_path(root, "../outside.wav")
+    with pytest.raises(ValueError, match="must be relative"):
+        _resolve_audio_path(root, str(tmp_path / "outside.wav"))
 
 
 def test_generate_plots_creates_two_figures(tmp_path):
